@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE NONILLION VAULT | SECURE TERMINAL</title>
+    <style>
+        /* THE GLITCH ENGINE */
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        body {
+            background-color: #020202; color: #d4af37;
+            font-family: 'Courier New', monospace; margin: 0; overflow: hidden;
+            display: flex; height: 100vh;
+        }
+
+        #terminal {
+            width: 300px; background: rgba(0,0,0,0.95); border-right: 1px solid #d4af37;
+            padding: 20px; font-size: 11px; z-index: 10; color: #888; display: flex; flex-direction: column;
+        }
+
+        #cam-feed {
+            width: 100%; height: 200px; background: #000; border: 1px solid #333;
+            margin-bottom: 20px; position: relative; overflow: hidden;
+            filter: sepia(100%) hue-rotate(90deg) contrast(140%) brightness(90%);
+        }
+
+        video { width: 100%; height: 100%; object-fit: cover; }
+
+        #main-stage { flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 5; }
+
+        #timer-display { font-size: 5rem; color: #ff0000; text-shadow: 0 0 25px red; margin-bottom: 20px; font-weight: bold; }
+
+        .vault-door {
+            text-align: center; border: 2px solid #d4af37; padding: 60px; background: #000;
+            box-shadow: 0 0 100px rgba(212, 175, 55, 0.1); transition: all 0.3s;
+        }
+
+        .vault-door:hover { animation: glitch 0.2s infinite; cursor: crosshair; }
+
+        input {
+            background: transparent; border: 1px solid #d4af37; color: #d4af37;
+            padding: 15px; text-align: center; font-size: 2.5rem; width: 200px; outline: none; margin: 25px 0;
+        }
+
+        #wanted-poster {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #e6e2d3; color: #1a1a1a; z-index: 1000;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            border: 25px double #1a1a1a;
+        }
+
+        #wanted-poster img { width: 350px; border: 10px solid #1a1a1a; filter: grayscale(1) contrast(2); }
+
+        #boot-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 9999; display: flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BROWSER COMPLIANCE BOOTSTRAP -->
+    <div id="boot-screen" onclick="initializeSystem()">
+        <h1 style="border: 2px solid #d4af37; padding: 30px;">[ INITIALIZE QUANTUM LINK ]</h1>
+    </div>
+
+    <!-- SIDEBAR TERMINAL -->
+    <div id="terminal">
+        <div id="cam-feed">
+            <div style="position:absolute; top:10px; left:10px; color:red; font-weight:bold;">● REC</div>
+            <video id="v-feed" autoplay playsinline muted></video>
+        </div>
+        <div id="log-console" style="overflow-y: auto; flex-grow: 1;">
+            [SYS] WAITING FOR BIO-AUTH...
+        </div>
+    </div>
+
+    <!-- CENTRAL GAME -->
+    <div id="main-stage">
+        <div id="timer-display">00:60:00</div>
+        <div id="stage-box" class="vault-door">
+            <h2 style="letter-spacing: 5px;">AUREUM SINGULARITY</h2>
+            <input type="password" id="pass-input" maxlength="4" placeholder="****" autocomplete="off">
+            <p style="font-size: 0.7rem; color: #555;">HINT: THE MAGNITUDE OF A NONILLION (3000)</p>
+        </div>
+    </div>
+
+    <!-- FAIL STATE -->
+    <div id="wanted-poster">
+        <h1 style="font-size: 6rem; margin: 0;">WANTED</h1>
+        <p style="font-size: 1.2rem; font-weight: bold;">CRIME: ATTEMPTED $10^30 ASSET SEIZURE</p>
+        <canvas id="snap-canvas" style="display:none;" width="400" height="400"></canvas>
+        <img id="intruder-face" src="" alt="Subject">
+        <h3 id="capture-meta">LOCATION: ARCTIC VAULT 01</h3>
+    </div>
+
+    <script>
+        const vFeed = document.getElementById('v-feed');
+        const consoleLog = document.getElementById('log-console');
+        const passInput = document.getElementById('pass-input');
+        const timerText = document.getElementById('timer-display');
+        
+        let audioCtx, drone, timeLeft = 60, active = false;
+
+        function addLog(msg, isErr = false) {
+            const div = document.createElement('div');
+            div.style.color = isErr ? 'red' : '#888';
+            div.innerHTML = `[${new Date().toLocaleTimeString()}] ${msg}`;
+            consoleLog.prepend(div);
+        }
+
+        async function initializeSystem() {
+            document.getElementById('boot-screen').style.display = 'none';
+            active = true;
+
+            // 1. Camera Initialization (Async Error Handling)
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                vFeed.srcObject = stream;
+                addLog("OPTICAL FEED ACTIVE.");
+            } catch (e) {
+                addLog("OPTICAL BLOCK DETECTED. SWITCHING TO THERMAL SIM.", true);
+            }
+
+            // 2. Audio Drone Initialization (2026 Compliance)
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') await audioCtx.resume();
+            
+            drone = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            drone.type = 'sine';
+            drone.frequency.setValueAtTime(40, audioCtx.currentTime); // Deep sub-bass
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            drone.connect(gain).connect(audioCtx.destination);
+            drone.start();
+            
+            startCountdown();
+        }
+
+        function startCountdown() {
+            const timer = setInterval(() => {
+                if (!active) { clearInterval(timer); return; }
+                timeLeft--;
+                timerText.innerText = `00:${timeLeft < 10 ? '0'+timeLeft : timeLeft}:00`;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    triggerFail();
+                }
+            }, 1000);
+        }
+
+        passInput.addEventListener('input', (e) => {
+            if (e.target.value === "3000") {
+                active = false;
+                addLog("VAULT BREACHED. SUCCESS.");
+                document.body.style.background = "gold";
+                alert("ACCESS GRANTED. THE NONILLION IS YOURS.");
+                location.reload();
+            }
+        });
+
+        function triggerFail() {
+            active = false;
+            addLog("SECURITY PURGE INITIATED.", true);
+            
+            // Capture intruder image
+            const canvas = document.getElementById('snap-canvas');
+            const context = canvas.getContext('2d');
+            context.drawImage(vFeed, 0, 0, 400, 400);
+            document.getElementById('intruder-face').src = canvas.toDataURL('image/png');
+            
+            // Show Wanted Poster
+            document.getElementById('wanted-poster').style.display = 'flex';
+            if (drone) drone.stop();
+        }
+    </script>
+</body>
+</html>
